@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Portfolio Dashboard</title>
+    <link rel="stylesheet" href="portfolio-dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>💼 Investment Portfolio Dashboard</h1>
+            <div class="header-stats">
+                <div class="stat-card">
+                    <span class="stat-label">Total Value</span>
+                    <span class="stat-value" id="totalValue">$0.00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Gain/Loss</span>
+                    <span class="stat-value" id="totalGainLoss">$0.00</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Return %</span>
+                    <span class="stat-value" id="totalReturn">0.00%</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <div class="dashboard-grid">
+                <!-- Add Investment Section -->
+                <section class="card add-investment-section">
+                    <h2>➕ Add Investment</h2>
+                    <form id="addInvestmentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="symbol">Symbol/Name *</label>
+                                <input type="text" id="symbol" required placeholder="e.g., AAPL, Bitcoin">
+                            </div>
+                            <div class="form-group">
+                                <label for="type">Type *</label>
+                                <select id="type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Stock">Stock</option>
+                                    <option value="ETF">ETF</option>
+                                    <option value="Crypto">Crypto</option>
+                                    <option value="Bond">Bond</option>
+                                    <option value="Real Estate">Real Estate</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="shares">Shares/Units *</label>
+                                <input type="number" id="shares" step="0.0001" required placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="buyPrice">Buy Price *</label>
+                                <input type="number" id="buyPrice" step="0.01" required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="currentPrice">Current Price *</label>
+                                <input type="number" id="currentPrice" step="0.01" required placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="purchaseDate">Purchase Date</label>
+                                <input type="date" id="purchaseDate">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add to Portfolio</button>
+                    </form>
+                </section>
+
+                <!-- Portfolio Overview Chart -->
+                <section class="card chart-section">
+                    <h2>📊 Portfolio Allocation</h2>
+                    <div id="allocationChart" class="allocation-chart">
+                        <div class="no-data">Add investments to see allocation</div>
+                    </div>
+                </section>
+
+                <!-- Holdings Table -->
+                <section class="card holdings-section">
+                    <h2>📈 Current Holdings</h2>
+                    <div class="table-controls">
+                        <input type="text" id="searchInput" placeholder="Search holdings..." class="search-input">
+                        <select id="filterType" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="Stock">Stock</option>
+                            <option value="ETF">ETF</option>
+                            <option value="Crypto">Crypto</option>
+                            <option value="Bond">Bond</option>
+                            <option value="Real Estate">Real Estate</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table id="holdingsTable">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Shares</th>
+                                    <th>Buy Price</th>
+                                    <th>Current Price</th>
+                                    <th>Cost Basis</th>
+                                    <th>Market Value</th>
+                                    <th>Gain/Loss</th>
+                                    <th>Return %</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="holdingsTableBody">
+                                <tr class="no-holdings">
+                                    <td colspan="10">No holdings yet. Add your first investment above!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Performance Summary -->
+                <section class="card performance-section">
+                    <h2>📉 Performance Summary</h2>
+                    <div class="performance-grid">
+                        <div class="performance-item">
+                            <span class="perf-label">Total Invested</span>
+                            <span class="perf-value" id="totalInvested">$0.00</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="perf-label">Current Value</span>
+                            <span class="perf-value" id="currentValue">$0.00</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="perf-label">Best Performer</span>
+                            <span class="perf-value" id="bestPerformer">-</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="perf-label">Worst Performer</span>
+                            <span class="perf-value" id="worstPerformer">-</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="perf-label">Total Holdings</span>
+                            <span class="perf-value" id="totalHoldings">0</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="perf-label">Diversification</span>
+                            <span class="perf-value" id="diversification">0 types</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Actions -->
+                <section class="card actions-section">
+                    <h2>⚡ Quick Actions</h2>
+                    <div class="actions-grid">
+                        <button class="action-btn" id="exportBtn">
+                            <span class="action-icon">💾</span>
+                            <span>Export Data</span>
+                        </button>
+                        <button class="action-btn" id="importBtn">
+                            <span class="action-icon">📥</span>
+                            <span>Import Data</span>
+                        </button>
+                        <button class="action-btn" id="clearBtn">
+                            <span class="action-icon">🗑️</span>
+                            <span>Clear All</span>
+                        </button>
+                        <button class="action-btn" id="refreshBtn">
+                            <span class="action-icon">🔄</span>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </section>
+            </div>
+        </main>
+
+        <footer class="dashboard-footer">
+            <p>Investment Portfolio Dashboard © 2026 | Data stored locally in your browser</p>
+        </footer>
+    </div>
+
+    <script src="portfolio-dashboard.js"></script>
+</body>
+</html>
