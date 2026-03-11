@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Investment Portfolio Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .dashboard {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .header h1 {
+      font-size: 32px;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .summary-card h3 {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .summary-card .value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1a202c;
+      margin-bottom: 5px;
+    }
+
+    .summary-card .change {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .change.positive {
+      color: #22c55e;
+      background: #dcfce7;
+    }
+
+    .change.negative {
+      color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: #1a202c;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .holdings-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .holdings-table thead {
+      background: #f7fafc;
+    }
+
+    .holdings-table th {
+      text-align: left;
+      padding: 12px;
+      font-size: 12px;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .holdings-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    .holdings-table tbody tr:hover {
+      background: #f7fafc;
+    }
+
+    .holdings-table .symbol {
+      font-weight: 600;
+      color: #1a202c;
+    }
+
+    .holdings-table .name {
+      color: #718096;
+      font-size: 12px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-chart {
+      width: 250px;
+      height: 250px;
+    }
+
+    .legend {
+      margin-top: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      margin-right: 10px;
+    }
+
+    .legend-label {
+      flex: 1;
+      color: #4a5568;
+    }
+
+    .legend-value {
+      font-weight: 600;
+      color: #1a202c;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+    }
+
+    @media (max-width: 968px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .holdings-table {
+        font-size: 12px;
+      }
+
+      .holdings-table th,
+      .holdings-table td {
+        padding: 8px 6px;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="header">
+      <h1>Investment Portfolio Dashboard</h1>
+      <p>Last updated: <span id="lastUpdate"></span></p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3>Total Value</h3>
+        <div class="value" id="totalValue">$0</div>
+        <span class="change positive" id="totalChange">+$0 (0%)</span>
+      </div>
+      <div class="summary-card">
+        <h3>Total Invested</h3>
+        <div class="value" id="totalInvested">$0</div>
+      </div>
+      <div class="summary-card">
+        <h3>Total Gain/Loss</h3>
+        <div class="value" id="totalGainLoss">$0</div>
+        <span class="change positive" id="totalGainLossPercent">0%</span>
+      </div>
+      <div class="summary-card">
+        <h3>Number of Holdings</h3>
+        <div class="value" id="numHoldings">0</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <h2>Asset Allocation</h2>
+        <div class="chart-container">
+          <canvas id="pieChart" class="pie-chart"></canvas>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="card">
+        <h2>Performance Metrics</h2>
+        <div id="performanceMetrics"></div>
+      </div>
+
+      <div class="card full-width">
+        <h2>Holdings</h2>
+        <table class="holdings-table">
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Quantity</th>
+              <th>Current Price</th>
+              <th>Total Value</th>
+              <th>Cost Basis</th>
+              <th>Gain/Loss</th>
+              <th>% Change</th>
+            </tr>
+          </thead>
+          <tbody id="holdingsTableBody">
+          </tbody>
+        </table>
+        <div class="action-buttons">
+          <button class="btn btn-primary" onclick="refreshData()">Refresh Data</button>
+          <button class="btn btn-secondary" onclick="exportData()">Export to CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="portfolio.js"></script>
+</body>
+</html>
